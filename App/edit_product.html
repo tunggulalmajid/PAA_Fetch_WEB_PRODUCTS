@@ -1,0 +1,109 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jquery/3.7.1/jquery.min.js"></script>
+    <script src="../services/app.js"></script>
+    <script src="../services/authSevices.js"></script>
+    <script src="../services/productServices.js"></script>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Edit Produk</title>
+  </head>
+  <body>
+    <main>
+      <section>
+        <h1>Edit Produk</h1>
+        <form id="editProductForm">
+          <table>
+            <tr>
+              <td><label for="name">Nama Produk</label></td>
+              <td>: <input type="text" id="name" required /></td>
+            </tr>
+            <tr>
+              <td><label for="description">Deskripsi Produk</label></td>
+              <td>: <input type="text" id="description" required /></td>
+            </tr>
+            <tr>
+              <td><label for="category">Kategori</label></td>
+              <td>
+                :
+                <select id="category" required>
+                  <option value="">-- Pilih Kategori --</option>
+                  <option value="Elektronik">Elektronik</option>
+                  <option value="Baju">Baju</option>
+                  <option value="Makanan">Makanan</option>
+                  <option value="Buku">Buku</option>
+                  <option value="Lainnya">Lainnya</option>
+                </select>
+              </td>
+            </tr>
+            <tr>
+              <td><label for="price">Harga</label></td>
+              <td>: <input type="number" id="price" required /></td>
+            </tr>
+            <tr>
+              <td><label for="stock">Stok</label></td>
+              <td>: <input type="number" id="stock" required /></td>
+            </tr>
+            <tr>
+              <td>
+                <br />
+                <button type="submit">Update Produk</button>
+                <a href="index.html">Batal</a>
+              </td>
+            </tr>
+          </table>
+        </form>
+      </section>
+    </main>
+  </body>
+  <script>
+    $(document).ready(function () {
+      const urlParams = new URLSearchParams(window.location.search);
+      const productId = urlParams.get("id");
+
+      if (!productId) {
+        alert("ID Produk tidak ditemukan!");
+        window.location.href = "index.html";
+        return;
+      }
+
+      ProductService.getProductById(productId)
+        .done(function (res) {
+          const product = res.data;
+          $("#name").val(product.name);
+          $("#description").val(product.description);
+          $("#category").val(product.category);
+          $("#price").val(product.price);
+          $("#stock").val(product.stock);
+        })
+        .fail(function () {
+          alert("Gagal mengambil data produk.");
+        });
+
+      $("#editProductForm").on("submit", function (e) {
+        e.preventDefault();
+        const data = {
+          name: $("#name").val(),
+          description: $("#description").val(),
+          category: $("#category").val(),
+          price: $("#price").val(),
+          stock: $("#stock").val(),
+        };
+        ProductService.updateProduct(productId, data)
+          .done(function (res) {
+            //console.log("Produk Berhasil diperbarui:", res);
+            alert("Produk berhasil diperbarui!");
+            window.location.href = "index.html";
+          })
+          .fail(function (err) {
+            //console.error("Respon API Gagal:", err);
+            alert(
+              "Gagal update produk: " +
+                (err.responseJSON?.message || "Unknown error"),
+            );
+          });
+      });
+    });
+  </script>
+</html>

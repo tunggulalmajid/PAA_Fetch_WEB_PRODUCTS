@@ -1,0 +1,118 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jquery/3.7.1/jquery.min.js"></script>
+    <script src="../services/authServices.js"></script>
+    <script src="../services/productServices.js"></script>
+    <script src="../services/app.js"></script>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Tambah Produk</title>
+  </head>
+  <body>
+    <main>
+      <section>
+        <h1>Tambah Produk Baru</h1>
+        <form id="productForm">
+          <table>
+            <tr>
+              <td><label for="name">Nama Produk</label></td>
+              <td>
+                :
+                <input
+                  type="text"
+                  id="name"
+                  placeholder="Nama Produk"
+                  required
+                />
+              </td>
+            </tr>
+            <tr>
+              <td><label for="description">Deskripsi Produk</label></td>
+              <td>
+                :
+                <input
+                  type="text"
+                  id="description"
+                  placeholder="Deskripsi Produk"
+                  required
+                />
+              </td>
+            </tr>
+            <tr>
+              <td><label for="category">Kategori</label></td>
+              <td>
+                :
+                <select id="category" required>
+                  <option value="">-- Pilih Kategori --</option>
+                  <option value="Elektronik">Elektronik</option>
+                  <option value="Baju">Baju</option>
+                  <option value="Makanan">Makanan</option>
+                  <option value="Buku">Buku</option>
+                  <option value="Lainnya">Lainnya</option>
+                </select>
+              </td>
+            </tr>
+            <tr>
+              <td><label for="price">Harga</label></td>
+              <td>
+                :
+                <input
+                  type="number"
+                  id="price"
+                  placeholder="Harga Produk"
+                  required
+                />
+              </td>
+            </tr>
+            <tr>
+              <td><label for="stock">Stok</label></td>
+              <td>
+                :
+                <input
+                  type="number"
+                  id="stock"
+                  placeholder="Stok Produk"
+                  required
+                />
+              </td>
+            </tr>
+            <tr>
+              <td>
+                <br />
+                <button type="submit">Tambah Produk</button>
+              </td>
+            </tr>
+          </table>
+        </form>
+      </section>
+    </main>
+  </body>
+  <script>
+    $(document).ready(function () {
+      $("#productForm").on("submit", function (e) {
+        e.preventDefault();
+        const data = {
+          name: $("#name").val(),
+          description: $("#description").val(),
+          category: $("#category").val(),
+          price: $("#price").val(),
+          stock: $("#stock").val(),
+        };
+        ProductService.createProduct(data)
+          .done(function (res) {
+            //console.log("Produk Berhasil Ditambahkan:", res);
+            alert("Produk berhasil ditambahkan!");
+            window.location.href = "index.html";
+          })
+          .fail(function (err) {
+            //console.error("Respon API Gagal:", err);
+            alert(
+              "Gagal menambahkan produk: " +
+                (err.responseJSON?.message || "Unknown error"),
+            );
+          });
+      });
+    });
+  </script>
+</html>

@@ -1,0 +1,112 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jquery/3.7.1/jquery.min.js"></script>
+    <script src="../Services/app.js"></script>
+    <script src="../Services/authSevices.js"></script>
+    <script src="../Services/productServices.js"></script>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dashboard</title>
+     <style>
+        body { font-family: sans-serif; padding: 20px; }
+        .header { display: flex; justify-content: space-between; align-items: center; }
+        table { width: 100%; border-collapse: collapse; margin-top: 20px; }
+        th, td { border: 1px solid #ddd; padding: 12px; text-align: left; }
+        th { background-color: #f4f4f4; }
+        .user-info { color: #666; }
+    </style>
+</head>
+<body>
+    <div class="header">
+        <div>
+            <h1>Dashboard</h1>
+            <p class="user-info">Selamat Datang. <b id="username">....</b></p>
+        </div>
+        <button onclick="AuthService.logout()">Logout</button>
+    </div>
+   </div>
+      <div style="margin-bottom: 20px;">
+     <a href="add_product.html"><button>+ Tambah Produk Baru</button></a>
+    </div>
+    <table >
+        <thead>
+            <tr>
+                <th>Nama Produk</th>
+                <th>Deskripsi</th>
+                <th>Kategori</th>
+                <th>Harga</th>
+                <th>Stok</th>
+                <th>Aksi</th>
+            </tr>
+        </thead>
+        <tbody id="productBody">
+            <tr><td colspan="6">Memuat data produk...</td></tr>
+        </tbody>
+    </table>
+  
+    <template id="productRowTemplate">
+        <tr>
+            <td class="p-name"></td>
+            <td class="p-description"></td>
+            <td class="p-category"></td>
+            <td class="p-price"></td>
+            <td class="p-stock"></td>
+            <td>
+                <button class="btn-edit">Edit</button>
+                <button class="btn-delete" style="color: red;">Hapus</button>
+            </td>
+        </tr>
+    </template>
+
+</body>
+<script>
+    $(document).ready(function(){
+        if(!localStorage.getItem('accessToken')){
+            alert("login terlebih dahulu");
+            window.location.href = 'login.html';
+            return;
+        }
+        AuthService.getProfile()
+            .done(function(res){
+                $('#username').text(res.data.name);
+                loadProducts();
+            }).fail(function(){
+            alert("Session habis, silakan login ulang");
+            AuthService.logout();
+        });
+            
+    });
+    function loadProducts(){
+            ProductService.getProducts().done(function(res){
+                const body = $('#productBody').empty();
+                const template = document.getElementById('productRowTemplate');
+
+                res.data.forEach(product =>{
+                    const clone = template.content.cloneNode(true);
+                    const $row = $(clone);
+
+                    $row.find('.p-name').text(product.name);
+                    $row.find('.p-description').text(product.description);
+                    $row.find('.p-category').text(product.category);
+                    $row.find('.p-price').text(product.price);
+                    $row.find('.p-stock').text(product.stock);
+
+                    $row.find('.btn-delete').on('click', function(){
+                        if(confirm('Yakin hapus produk ini?')){
+                            ProductService.deleteProduct(product._id).done(() => {
+                                alert('Terhapus !');
+                                loadProducts();
+                            })
+                        }
+                    });
+
+                    $row.find('.btn-edit').on('click', function(){
+                        window.location.href = 'edit_product.html?id=' + product._id; 
+                    })
+                    body.append($row);
+                })
+            })
+        }
+</script>
+</html>

@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang="en">
+    <head>
+      <script src="https://cdnjs.cloudflare.com/ajax/libs/jquery/3.7.1/jquery.min.js"></script>
+      <script src="../Services/app.js"></script>
+      <script src="../Services/authSevices.js"></script>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Document</title>
+  <body>
+    <main>
+        <section>
+            <h1>
+                Login
+            </h1>
+            <form action="" id="loginForm">
+                <table>
+                    
+                    <tr>
+                        <td><label for="">Email</label></td>
+                        <td><label for=""><input type="email" id="email" placeholder="tung@gmail.com" required></label></td>
+                    </tr>
+                    <tr>
+                        <td><label for="">password</label></td>
+                        <td><label for=""><input type="password" id="password" placeholder="***" required></label></td>
+                    </tr>
+                    <tr>
+                        <td>
+                            <br>
+                            <button type="submit">Login
+                        </button></td>
+                    </tr>
+                    
+                </table>
+            </form>
+        </section>
+        <hr>
+        <footer> <p>Sudah memiliki akun? <a href="register.html">register</a></p></footer>
+    </main>
+  </body>
+
+  <script>
+    $(document).ready(function(){
+        $('#loginForm').on('submit', function(e){
+            e.preventDefault();
+            const email = $('#email').val();
+            const password = $('#password').val();
+            AuthService.login(email, password)
+            .done(function(res){
+                localStorage.setItem("accessToken", res.accessToken);
+                alert("Login Berhasil")
+                window.location.href = 'index.html'
+            })
+            .fail(function(err){
+                alert("Login Gagal" + (err.responseJson?.message))
+            })
+        })
+    })
+  </script>
+</html>
